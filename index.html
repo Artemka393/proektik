@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">StudyFlow</div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-badge">Для учёбы, личных задач и дедлайнов</span>
+    <h1>Управляй временем как продукт</h1>
+    <p>Планируй день, отмечай выполненное и сразу понимай, что действительно осталось сделать.</p>
+
+    <div class="hero-actions">
+      <button class="main-btn" onclick="openApp()">Начать</button>
+      <a class="secondary-btn" href="#landing-sections">Посмотреть возможности</a>
+    </div>
+
+    <div class="hero-points">
+      <span>Ежедневный фокус</span>
+      <span>Задачи с временем</span>
+      <span>Контроль прогресса</span>
+    </div>
+  </div>
+
+  <div class="hero-preview reveal">
+    <div class="preview-card">
+      <div class="preview-top">
+        <span>Ближайшие задачи</span>
+        <span id="preview-count">0 задач</span>
+      </div>
+
+      <div id="preview-list" class="preview-list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="landing-sections" class="landing-section features-section">
+  <div class="section-head reveal">
+    <h2>Что есть на главной</h2>
+    <p>Сделал наполнение без перегруза: коротко объясняет пользу, показывает сценарий и ведёт в сам календарь.</p>
+  </div>
+
+  <div class="features">
+    <div class="card reveal">
+      <span class="card-icon">📌</span>
+      <h3>Задачи по дням</h3>
+      <p>Добавляй заметки прямо в день и сразу видь, где плотная загрузка.</p>
+    </div>
+
+    <div class="card reveal">
+      <span class="card-icon">⏰</span>
+      <h3>Время у задач</h3>
+      <p>Ставь время через колесо выбора и быстро замечай ближайшую задачу в ячейке дня.</p>
+    </div>
+
+    <div class="card reveal">
+      <span class="card-icon">✅</span>
+      <h3>Прогресс без хаоса</h3>
+      <p>Отмечай выполненное галочкой и понимай, что действительно осталось на день.</p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section workflow-section">
+  <div class="section-head reveal">
+    <h2>Как это работает</h2>
+    <p>Логика простая и понятная с первого открытия, без лишних экранов и сложных сценариев.</p>
+  </div>
+
+  <div class="workflow-grid">
+    <div class="workflow-card reveal">
+      <span class="step-number">01</span>
+      <h3>Открой календарь</h3>
+      <p>Попадаешь сразу в месячный обзор и можешь быстро перейти к нужному дню.</p>
+    </div>
+
+    <div class="workflow-card reveal">
+      <span class="step-number">02</span>
+      <h3>Добавь задачу</h3>
+      <p>Запиши текст, выбери категорию и при необходимости поставь точное время.</p>
+    </div>
+
+    <div class="workflow-card reveal">
+      <span class="step-number">03</span>
+      <h3>Отмечай результат</h3>
+      <p>Галочка сразу уменьшает нагрузку дня и показывает реальный остаток задач.</p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section cta-section">
+  <div class="cta-panel reveal">
+    <div>
+      <h2>Готов начать планировать день спокойнее?</h2>
+      <p>Открой календарь и собери учёбу, личные дела и дедлайны в одном месте.</p>
+    </div>
+
+    <button class="main-btn" onclick="openApp()">Открыть календарь</button>
+  </div>
+</section>
+
+<div id="app" class="app-overlay">
+  <div class="app-container">
+
+    <button class="close-btn" onclick="closeApp()">✖</button>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="calendar-tools">
+      <div class="search-shell">
+        <input id="task-search" class="task-search" type="text" placeholder="Поиск по задачам">
+        <button type="button" class="search-clear" id="task-search-clear" onclick="clearTaskSearch()">✕</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+
+    <div class="calendar-header">
+      <button onclick="prevMonth()">←</button>
+      <h2 id="month-year"></h2>
+      <button onclick="nextMonth()">→</button>
+    </div>
+
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div>
+      <div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+
+    <div id="calendar" class="calendar"></div>
+
+  </div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3 id="selected-day"></h3>
+    <div id="day-progress" class="day-progress"></div>
+    <div class="day-progress-track"><span id="day-progress-bar" class="day-progress-bar"></span></div>
+
+    <input id="note-input" placeholder="Новая заметка">
+
+    <div class="note-form-row">
+      <div class="time-picker-shell">
+        <input id="note-time" type="hidden" aria-label="Время задачи">
+        <button type="button" id="time-trigger" class="time-trigger" onclick="toggleTimePicker()">Выбрать время</button>
+
+        <div id="time-picker-panel" class="time-picker-panel">
+          <div class="time-picker-title">Время задачи</div>
+
+          <div class="time-wheel">
+            <div class="wheel-column">
+              <span class="wheel-label">Часы</span>
+              <div id="hour-wheel" class="wheel-list"></div>
+            </div>
+
+            <div class="wheel-separator">:</div>
+
+            <div class="wheel-column">
+              <span class="wheel-label">Минуты</span>
+              <div id="minute-wheel" class="wheel-list"></div>
+            </div>
+          </div>
+
+          <div class="time-picker-actions">
+            <button type="button" class="time-action secondary" onclick="clearSelectedTime()">Без времени</button>
+            <button type="button" class="time-action primary" onclick="applySelectedTime()">Готово</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="custom-select" id="category-select">
+        <input id="note-color" type="hidden" value="blue">
+        <button type="button" id="note-color-trigger" class="custom-select-trigger" onclick="toggleCategoryMenu()">
+          <span class="custom-select-value">
+            <span class="select-dot blue"></span>
+            <span>Учёба</span>
+          </span>
+        </button>
+
+        <div id="note-color-menu" class="custom-select-menu">
+          <button type="button" class="custom-select-option active" data-value="blue" onclick="selectCategory('blue')">
+            <span class="select-dot blue"></span>
+            <span>Учёба</span>
+          </button>
+          <button type="button" class="custom-select-option" data-value="green" onclick="selectCategory('green')">
+            <span class="select-dot green"></span>
+            <span>Личное</span>
+          </button>
+          <button type="button" class="custom-select-option" data-value="yellow" onclick="selectCategory('yellow')">
+            <span class="select-dot yellow"></span>
+            <span>Важно</span>
+          </button>
+          <button type="button" class="custom-select-option" data-value="red" onclick="selectCategory('red')">
+            <span class="select-dot red"></span>
+            <span>Срочно</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-extra-row">
+      <div class="custom-select" id="repeat-select">
+        <input id="note-repeat" type="hidden" value="none">
+        <button type="button" id="note-repeat-trigger" class="custom-select-trigger" onclick="toggleRepeatMenu()">
+          <span class="custom-select-value">
+            <span class="repeat-mark">↻</span>
+            <span>Один раз</span>
+          </span>
+        </button>
+
+        <div id="note-repeat-menu" class="custom-select-menu">
+          <button type="button" class="custom-select-option active" data-value="none" onclick="selectRepeat('none')">
+            <span class="repeat-mark">•</span>
+            <span>Один раз</span>
+          </button>
+          <button type="button" class="custom-select-option" data-value="daily" onclick="selectRepeat('daily')">
+            <span class="repeat-mark">↻</span>
+            <span>Каждый день</span>
+          </button>
+          <button type="button" id="repeat-weekly-option" class="custom-select-option" data-value="weekly" onclick="selectRepeat('weekly')">
+            <span class="repeat-mark">↺</span>
+            <span>Каждую неделю</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="edit-cancel-btn" class="edit-cancel-btn" onclick="cancelEditing()">Отменить редактирование</button>
+    </div>
+
+    <button id="add-note-btn" class="add-note-btn" onclick="addNote()">Добавить</button>
+
+    <div id="notes-list" class="notes-list"></div>
+  </div>
+</div>
+
+
+<div id="task-preview-modal" class="modal task-preview-modal">
+  <div class="modal-content task-preview-content">
+    <div class="task-preview-top">
+      <span id="task-preview-date" class="task-preview-date"></span>
+      <span id="task-preview-category" class="task-preview-category"></span>
+    </div>
+
+    <h3 id="task-preview-title" class="task-preview-title"></h3>
+    <p id="task-preview-meta" class="task-preview-meta"></p>
+
+    <div class="task-preview-status-box">
+      <div>
+        <strong>Статус задачи</strong>
+        <p id="task-preview-status-text"></p>
+      </div>
+
+      <label class="note-check task-preview-check" aria-label="Отметить задачу выполненной">
+        <input id="task-preview-toggle" type="checkbox" onchange="togglePreviewTaskDone()">
+        <span class="custom-check"></span>
+      </label>
+    </div>
+
+    <div class="task-preview-actions">
+      <button type="button" class="time-action secondary" onclick="openPreviewTaskDay()">Открыть день</button>
+      <button type="button" class="time-action primary" onclick="closeTaskPreview()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
